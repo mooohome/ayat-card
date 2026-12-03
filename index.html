@@ -36,13 +36,44 @@ select,input[type=number]{width:100%;font-size:17px;padding:11px;border-radius:1
 .src{font-size:11px;color:#7a9a8d;text-align:center;line-height:1.7;margin-top:14px}
 .src a{color:#8fd1b6}
 input[type=range]{width:100%}
+.srch input[type=search]{width:100%;font-size:18px;padding:11px;border-radius:10px;border:1px solid #2c4a3d;background:#0f1a17;color:#eaf3ef;font-family:inherit}
+.rchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.rchips button{padding:6px 12px;border-radius:16px;border:1px solid #2c4a3d;background:#0f1a17;color:#eaf3ef;font-size:14px;font-family:inherit}
+.rchips button.on{background:#1f6e53;border-color:#4fe0a8}
+#rcount{font-size:13px;color:#8fb3a6;margin:6px 0}
+.srch h2{font-size:16px;margin:2px 0 6px;color:#eaf3ef}
+#rlist,.rl{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ri{padding:10px;border-radius:10px;background:#0f1a17;margin-bottom:8px;border:1px solid #22392f}
+.ri .rh{font-size:13px;color:#8fd1b6;margin-bottom:4px}
+.ri .rt{font-family:AmiriQuran,serif;font-size:22px;line-height:2;color:#eaf3ef}
+.ri mark{background:#d9b25c;color:#111;border-radius:4px;padding:0 2px}
+.ri button{margin-top:6px;padding:8px 14px;border-radius:10px;border:0;background:#1f6e53;color:#fff;font-size:14px;font-family:inherit}
+.rmore{width:100%;padding:10px;border-radius:10px;border:1px solid #2c4a3d;background:#0f1a17;color:#eaf3ef;font-size:15px;font-family:inherit;margin-bottom:6px}
 </style>
 </head>
 <body>
 <h1>آيات بصورة</h1>
 <div class="sub">اختر السورة والآيات، واحفظها كصورة أو شاركها</div>
 
-<div class="card">
+<div class="card srch">
+<h2>بحث بالكلمة</h2><label for="q">اكتب كلمة (تظهر مشتقاتها)</label>
+<input type="search" id="q" placeholder="مثلًا: فضل" autocomplete="off" autocapitalize="off">
+<div class="rchips" id="rchips"></div>
+<div id="rcount"></div><div id="rlist"></div>
+</div>
+
+<div class="card srch">
+<h2>بحث بالتشكيل</h2>
+<label for="dpos">نوع البحث</label><select id="dpos"></select>
+<div class="row"><div><label for="dlet">الحرف</label><select id="dlet"></select></div>
+<div><label for="ddia">التشكيل</label><select id="ddia"></select></div></div>
+<label for="dtxt">أو اكتب نصًا بالتشكيل (اختياري، يلغي الحرف والتشكيل)</label>
+<input type="search" id="dtxt" placeholder="مثلًا: اً" autocomplete="off" autocapitalize="off">
+<div class="btns"><button id="dgo">بحث</button></div>
+<div id="dcount" style="font-size:13px;color:#8fb3a6;margin:6px 0"></div><div id="dlist" class="rl"></div>
+</div>
+
+<div class="card" id="pick">
 <label for="sur">السورة</label><select id="sur"></select>
 <div class="row"><div><label for="a">من آية</label><select id="a"></select></div>
 <div><label for="b">إلى آية</label><select id="b"></select></div></div>
@@ -60,13 +91,14 @@ input[type=range]{width:100%}
 </div>
 
 <div class="src">نص القرآن (الرسم العثماني) من مشروع تنزيل <a href="https://tanzil.net">tanzil.net</a> (<a href="TANZIL-LICENSE.txt">الترخيص</a>)، الإصدار Uthmani 1.1 (مع علامات الوقف).<br>
+جذور الكلمات (للبحث) من «Quranic Arabic Corpus» (corpus.quran.com) عبر نسخة <a href="https://github.com/mustafa0x/quran-morphology">quran-morphology</a>، برخصة GNU GPL.<br>
 خط «أميري قرآن» (Amiri Quran) برخصة SIL OFL.<br>
 الصورة والنص يُنشأان على جهازك بالكامل، ولا يتصل التطبيق بالإنترنت بعد التحميل الأول.<br>
 راجع النص قبل النشر. لا يغني عن المصحف المطبوع.</div>
 
-<script src="data-0.js"></script><script src="part-1.js"></script><script src="part-2.js"></script><script src="part-3.js"></script><script src="part-4.js"></script><script src="part-5.js"></script><script src="part-6.js"></script><script src="part-7.js"></script><script>window.QURAN={names:QN,v:Object.keys(QV).sort((a,b)=>a-b).map(k=>QV[k])}</script>
+<script src="data-0.js"></script><script src="part-1.js"></script><script src="part-2.js"></script><script src="part-3.js"></script><script src="part-4.js"></script><script src="part-5.js"></script><script src="part-6.js"></script><script src="part-7.js"></script><script src="sd-0.js"></script><script src="sd-1.js"></script><script src="sd-2.js"></script><script>window.SD=JSON.parse(window.SDX)</script><script>window.QURAN={names:QN,v:Object.keys(QV).sort((a,b)=>a-b).map(k=>QV[k])}</script>
 <script>
-const W=1080;const Q=window.QURAN, $=id=>document.getElementById(id);
+const W=1080;const Q=window.QURAN;{const BIS=Q.v[0][0];Q.v.forEach((vs,k)=>{if(k!==0&&k!==8&&vs[0].startsWith(BIS+" "))vs[0]=vs[0].slice(BIS.length+1)})}const  $=id=>document.getElementById(id);
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 // templates: bg(ctx,w,h), text color, accent, header color
 const lin=(c,stops)=>(x,w,h)=>{const g=x.createLinearGradient(0,0,w*.3,h);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));x.fillStyle=g;x.fillRect(0,0,w,h)};
@@ -188,6 +220,113 @@ $("sh").onclick=async()=>{const b=await blob();const f=new File([b],fname(),{typ
 sur.onchange=()=>{fillVerses(false);render()};A.onchange=()=>{fixRange("a");render()};B.onchange=()=>{fixRange("b");render()};
 $("sz").oninput=e=>{st.sz=+e.target.value;save();render()};$("nums").onchange=render;
 sur.value=10;fillVerses(false);A.value=19;B.value=20;
+
+// ===== search =====
+const SD=window.SD;const DIA=/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\uFD3E\uFD3F]/g;
+const rk=s=>s.replace(DIA,"").replace(/[أإآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ى/g,"ي").replace(/ء/g,"ا").replace(/ة/g,"ه");
+const fk=s=>rk(s).replace(/ا/g,"");
+const STARTS=[];{let g=0;Q.v.forEach(v=>{STARTS.push(g);g+=v.length})}
+function fromGid(g){let s=STARTS.length-1;while(STARTS[s]>g)s--;return [s,g-STARTS[s]]}
+const ROOTIDX={};SD.r.forEach((r,i)=>ROOTIDX[r]=i);
+const decodeRoot=i=>{const out=[];let p=0;for(const t of SD.e[i].split(",")){p+=parseInt(t,36);out.push(p)}return out};
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+// generic result list: items {g, html(text)->string}
+function makeList(box,countEl){let items=[],shown=0;
+ function more(){const old=box.querySelector(".rmore");if(old)old.remove();
+  const end=Math.min(items.length,shown+30);
+  for(let k=shown;k<end;k++){const r=items[k];const [s,i]=fromGid(r.g);
+   const d=document.createElement("div");d.className="ri";
+   d.innerHTML='<div class="rh">سورة '+esc(Q.names[s].replace(/[\u064B-\u064D]/g,""))+" ، الآية "+AR(i+1)+'</div><div class="rt">'+r.html(Q.v[s][i])+'</div>';
+   const b=document.createElement("button");b.textContent="اختيار هذه الآية";b.onclick=()=>pickVerse(s,i+1);d.appendChild(b);box.appendChild(d)}
+  shown=end;
+  if(shown<items.length){const m=document.createElement("button");m.className="rmore";m.textContent="عرض المزيد ("+AR(items.length-shown)+")";m.onclick=more;box.appendChild(m)}}
+ return {set(list,prefix){items=list;shown=0;box.innerHTML="";countEl.textContent=list.length?(prefix||"")+"عدد الآيات: "+AR(list.length):(prefix||"")+"لا توجد نتائج";more()},clear(){items=[];shown=0;box.innerHTML="";countEl.textContent=""}}}
+function pickVerse(s,v){sur.value=s;fillVerses(false);A.value=v;B.value=v;render();$("pick").scrollIntoView({behavior:"smooth"});$("msg").textContent="تم اختيار الآية "+AR(v)+". يمكنك تغيير «إلى آية» لإضافة آيات بعدها."}
+// ---- word / root search
+const L1=makeList($("rlist"),$("rcount"));
+let sroots=[],scand=[];
+function findRoots(q){const r=rk(q.trim());if(!r)return[];const out=new Set();
+ if(ROOTIDX[r]!==undefined)out.add(ROOTIDX[r]);
+ const f=fk(q.trim());const tries=[f];const P="وفبلكس";
+ if(f.length>3&&P.includes(f[0]))tries.push(f.slice(1));
+ if(f.length>4&&P.includes(f[0])&&P.includes(f[1]))tries.push(f.slice(2));
+ if(!out.size)for(const t of tries){const v=SD.f[t];if(v)v.split(",").forEach(x=>out.add(+x))}
+ return [...out]}
+function hl(words){const hs=new Set(words);return t=>t.split(" ").map((w,wi)=>hs.has(wi)?"<mark>"+esc(w)+"</mark>":esc(w)).join(" ")}
+function runSearch(){const q=$("q").value;$("rchips").innerHTML="";
+ if(!q.trim()){L1.clear();return}
+ scand=findRoots(q);
+ if(scand.length){sroots=scand.slice();drawRootChips();collect()}
+ else{const key=fk(q.trim());const out=[];
+  Q.v.forEach((vs,s)=>vs.forEach((t,i)=>{const hit=[];t.split(" ").forEach((w,wi)=>{if(fk(w).includes(key))hit.push(wi)});if(hit.length)out.push({g:STARTS[s]+i,html:hl(hit)})}));
+  L1.set(out,"لا جذر مطابق. نتائج نصية. ")}}
+function drawRootChips(){const box=$("rchips");box.innerHTML="";
+ if(scand.length<2)return;
+ scand.forEach(i=>{const b=document.createElement("button");b.textContent=SD.r[i].split("").join(" ");b.className=sroots.includes(i)?"on":"";
+  b.onclick=()=>{const k=sroots.indexOf(i);if(k>=0){if(sroots.length>1)sroots.splice(k,1)}else sroots.push(i);drawRootChips();collect()};box.appendChild(b)})}
+function collect(){const m=new Map();
+ sroots.forEach(i=>decodeRoot(i).forEach(e=>{const g=Math.floor(e/256),w=e%256;const h=m.get(g)||[];if(w>0)h.push(w-1);m.set(g,h)}));
+ const out=[...m.entries()].sort((a,b)=>a[0]-b[0]).map(([g,h])=>({g,html:hl(h)}));
+ L1.set(out,"الجذر: "+sroots.map(i=>SD.r[i].split("").join(" ")).join(" ، ")+" . ")}
+let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(runSearch,200)};
+// ---- diacritics search
+const L2=makeList($("dlist"),$("dcount"));
+const MK={0x64E:"F",0x64F:"D",0x650:"K",0x651:"W",0x652:"S",0x6E1:"S",0x64B:"tF",0x64C:"tD",0x64D:"tK",0x670:"dg",0x653:"mad"};
+const isBase=c=>(c>=0x621&&c<=0x64A&&c!==0x640)||(c>=0x671&&c<=0x6D3);
+const ISMARK=c=>(c>=0x64B&&c<=0x65F)||c===0x670||(c>=0x6D6&&c<=0x6ED);
+const CL=new Map();
+// clusters of a verse: {ch,key,m:Set,s,e,w(word index)}
+function clustersOf(g,t){let r=CL.get(g);if(r)return r;r=[];let wi=-1,pos=0;
+ for(const tok of t.split(/[ \u00a0]/)){const start=pos;pos+=tok.length+1;let any=false,cur=null;
+  for(let i=0;i<tok.length;i++){const c=tok.charCodeAt(i);
+   if(isBase(c)){if(cur)r.push(cur);if(!any){wi++;any=true}cur={ch:tok[i],m:new Set(),s:start+i,e:start+i+1,w:wi}}
+   else if(ISMARK(c)&&cur){const k=MK[c];if(k){cur.m.add(k)}cur.e=start+i+1}}
+  if(cur)r.push(cur)}
+ for(let i=0;i<r.length;i++){const c=r[i];c.key=c.ch==="ا"&&c.m.has("mad")?"آ":c.ch;
+  // tanween fath is written on the letter before the alif: treat it as also on that alif
+  c.tf=c.m.has("tF")||(i>0&&(c.ch==="ا"||c.ch==="ى")&&r[i-1].m.has("tF")&&r[i-1].w===c.w&&!c.m.size)}
+ CL.set(g,r);return r}
+const ALEF=new Set(["ا","أ","إ","آ","ٱ"]);
+function letterOk(c,L){if(!L)return true;if(L==="*ا")return ALEF.has(c.key);return c.key===L}
+function diaOk(c,D){if(!D||D==="any")return true;
+ const m=c.m;
+ switch(D){case"none":return ![...m].some(k=>k!=="mad");
+  case"F":return m.has("F");case"D":return m.has("D");case"K":return m.has("K");case"S":return m.has("S");case"W":return m.has("W");
+  case"WF":return m.has("W")&&m.has("F");case"WD":return m.has("W")&&m.has("D");case"WK":return m.has("W")&&m.has("K");
+  case"tF":return c.tf;case"tD":return m.has("tD");case"tK":return m.has("tK");case"dg":return m.has("dg");}return true}
+// typed pattern -> list of {key, marks}
+function parsePat(txt){const out=[];let cur=null;
+ for(const chr of txt){const c=chr.charCodeAt(0);
+  if(isBase(c)){cur={key:chr,m:new Set()};out.push(cur)}
+  else if(cur&&MK[c])cur.m.add(MK[c])}
+ return out}
+function patOk(c,p){const l=p.key==="ا"?ALEF.has(c.key):c.key===p.key;if(!l)return false;
+ for(const k of p.m){if(k==="tF"){if(!c.tf)return false}else if(!c.m.has(k))return false}return true}
+const DLET=["*ا","ا","أ","إ","آ","ٱ","ء","ؤ","ئ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي","ى","ة"];
+const DLN={"*ا":"ألف بكل أشكالها (ا أ إ آ ٱ)"};
+const DDIA=[["any","أي تشكيل"],["F","فتحة  َ"],["D","ضمة  ُ"],["K","كسرة  ِ"],["S","سكون  ۡ"],["W","شدة  ّ"],["WF","شدة وفتحة"],["WD","شدة وضمة"],["WK","شدة وكسرة"],["tF","تنوين فتح  ً (اً)"],["tD","تنوين ضم  ٌ"],["tK","تنوين كسر  ٍ"],["dg","ألف خنجرية  ٰ"],["none","بدون تشكيل"]];
+const DPOS=[["vs","الآية تبدأ بـ"],["ve","الآية تنتهي بـ"],["any","في أي موضع من الآية"],["ws","أول أي كلمة"],["we","آخر أي كلمة"]];
+function fillSel(id,arr,fmt){const s=$(id);arr.forEach(v=>{const o=document.createElement("option");const val=Array.isArray(v)?v[0]:v;o.value=val;o.textContent=Array.isArray(v)?v[1]:fmt(v);s.appendChild(o)})}
+fillSel("dlet",[["","أي حرف"]].concat(DLET.map(l=>[l,DLN[l]||l])));fillSel("ddia",DDIA);fillSel("dpos",DPOS);
+$("dlet").value="*ا";$("ddia").value="F";$("dpos").value="vs";
+function runDia(){const pos=$("dpos").value,L=$("dlet").value,D=$("ddia").value,txt=$("dtxt").value.trim();
+ const pat=txt?parsePat(txt):null;
+ if(txt&&!pat.length){L2.set([],"اكتب حروفًا عربية. ");return}
+ const out=[];
+ Q.v.forEach((vs,s)=>vs.forEach((t,i)=>{const g=STARTS[s]+i;const cl=clustersOf(g,t);if(!cl.length)return;const hit=[];
+  const one=(idx)=>pat?null:(letterOk(cl[idx],L)&&diaOk(cl[idx],D));
+  const patAt=(from)=>{if(from<0||from+pat.length>cl.length)return false;for(let k=0;k<pat.length;k++)if(!patOk(cl[from+k],pat[k]))return false;return true};
+  const mark=(a,n)=>{for(let k=0;k<n;k++)hit.push(cl[a+k])};
+  const n=pat?pat.length:1;
+  const test=a=>pat?patAt(a):one(a);
+  if(pos==="vs"){if(test(0))mark(0,n)}
+  else if(pos==="ve"){const a=cl.length-n;if(a>=0&&test(a))mark(a,n)}
+  else if(pos==="any"){for(let a=0;a+n<=cl.length;a++)if(test(a))mark(a,n)}
+  else if(pos==="ws"){for(let a=0;a+n<=cl.length;a++)if((a===0||cl[a-1].w!==cl[a].w)&&test(a))mark(a,n)}
+  else if(pos==="we"){for(let a=0;a+n<=cl.length;a++){const z=a+n-1;if((z===cl.length-1||cl[z+1].w!==cl[z].w)&&test(a))mark(a,n)}}
+  if(hit.length)out.push({g,html:tx=>{const rg=hit.map(c=>[c.s,c.e]).sort((a,b)=>a[0]-b[0]);let h="",p=0;for(const [a,b] of rg){if(a<p)continue;h+=esc(tx.slice(p,a))+"<mark>"+esc(tx.slice(a,b))+"</mark>";p=b}return h+esc(tx.slice(p))}})}));
+ L2.set(out,"")}
+["dlet","ddia","dpos"].forEach(id=>$(id).onchange=runDia);$("dtxt").oninput=()=>{clearTimeout(qt);qt=setTimeout(runDia,250)};$("dgo").onclick=runDia;
 const go=()=>{drawChips();render()};
 (document.fonts&&document.fonts.load("40px AmiriQuran","بِسْمِ ﴿١﴾")||Promise.resolve()).then(()=>document.fonts.ready).then(go,go);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
