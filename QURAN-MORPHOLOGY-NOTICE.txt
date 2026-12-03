@@ -1,0 +1,4 @@
+Word roots used by the search feature come from the Quranic Arabic Corpus (corpus.quran.com),
+Morphology v0.4, as forked in https://github.com/mustafa0x/quran-morphology .
+The Quranic Arabic Corpus is distributed under the GNU General Public License.
+search-data.js is a compact index derived from that data.
