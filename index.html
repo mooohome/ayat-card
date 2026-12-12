@@ -762,6 +762,14 @@ const baseRe=/[\u0621-\u063A\u0641-\u064A\u0671]/,baseReG=/[\u0621-\u063A\u0641-
 // الحروف المقطعة: أوائل ٢٩ سورة (+عسق ثانية الشورى) — تُحسب حروفًا فقط، لا كلمات
 const MQT=new Set([1,2,6,9,10,11,12,13,14,18,19,25,26,27,28,29,30,31,35,37,39,40,41,42,43,44,45,49,67].map(s=>STARTS[s]));
 MQT.add(STARTS[41]+1);
+// Tanzil prepends a shadda-marked, unnumbered basmala to At-Tin and Al-Qadr.
+// Exclude it only from statistics, leaving the shared display text untouched.
+const headerPrefix=Q.v[0][0].replace(/^ب/,"بّ")+" ";
+const statsHeaders=new Set([94,96].filter(s=>Q.v[s][0].startsWith(headerPrefix)).map(s=>STARTS[s]));
+const statsVerse=(g,text)=>statsHeaders.has(g)?text.slice(headerPrefix.length):text;
+const headerWords=headerPrefix.split(" ").filter(t=>baseRe.test(t)).length;
+const headerLetters=(headerPrefix.match(baseReG)||[]).length;
+const headerCount=([a,b])=>[...statsHeaders].filter(g=>g>=a&&g<b).length;
 const mqtIn=(a,b)=>{let n=0;for(const g of MQT)if(g>=a&&g<b)n++;return n};
 function fillPick(){const v=scope.value;pick.innerHTML="";pickw.hidden=v==="all";if(v==="all"){fillPick2();return}let arr;if(v==="s")arr=SNAMES.map((n,i)=>[i,AR(i+1)+" - "+n]);else if(v==="j")arr=Array.from({length:30},(_,i)=>[i,"الجزء "+AR(i+1)]);else if(v==="h")arr=Array.from({length:60},(_,i)=>[i,"الحزب "+AR(i+1)]);else arr=Array.from({length:240},(_,i)=>[i,"الربع "+AR(i+1)]);arr.forEach(a=>{const o=document.createElement("option");o.value=a[0];o.textContent=a[1];pick.appendChild(o)});fillPick2()}
 function fillPick2(){const show=scope.value==="s";pick2w.hidden=!show;pick2.innerHTML="";if(!show)return;const i=+pick.value;const o0=document.createElement("option");o0.value="";o0.textContent="السورة كلها";pick2.appendChild(o0);for(let a=1;a<=Q.v[i].length;a++){const o=document.createElement("option");o.value=a;o.textContent="الآية "+AR(a);pick2.appendChild(o)}}
@@ -774,8 +782,9 @@ function scopeCounts(){const v=scope.value,S=MSTATS.S;let w,l;
  const r=gidRange()||[0,6236];
  if(v==="all"){w=S.W;l=S.L}
  else{const i=+pick.value;
-  if(v==="s"&&pick2.value!==""){const verse=Q.v[i][+pick2.value-1];w=verse.split(" ").filter(t=>baseRe.test(t)).length;l=(verse.match(baseReG)||[]).length}
+  if(v==="s"&&pick2.value!==""){const verse=statsVerse(r[0],Q.v[i][+pick2.value-1]);w=verse.split(" ").filter(t=>baseRe.test(t)).length;l=(verse.match(baseReG)||[]).length}
   else{const arr=v==="s"?S.sur[i]:v==="j"?S.juz[i]:v==="h"?[0,1,2,3,4,5].map(k=>S.rub[4*i][k]+S.rub[4*i+1][k]+S.rub[4*i+2][k]+S.rub[4*i+3][k]):S.rub[i];w=arr[0];l=arr[1]}}
+ if(v!=="s"||pick2.value===""){const n=headerCount(r);w-=n*headerWords;l-=n*headerLetters}
  w-=mqtIn(r[0],r[1]);
  const cat=new Array(13).fill(0);
  for(let g=r[0];g<r[1];g++){const a=MSTATS.ay[g];for(let c=0;c<13;c++)cat[c]+=a[c].length}
@@ -787,7 +796,7 @@ function stRender(){if(!MSTATS)return;const v=scope.value;const d=scopeCounts();
 let bwList=[],bwShown=0;const CHUNK=2000;
 function buildBrowse(){const r=gidRange();stbrowse.innerHTML="";bwList=[];bwShown=0;if(!r)return;
  const mode=stview.querySelector("button.on").dataset.v;
- if(mode==="w"||mode==="l"){const words=[];for(let g=r[0];g<r[1];g++){const[s,a]=fromGid(g);const tk=Q.v[s][a].split(" ");for(let ti=0;ti<tk.length;ti++){const t=tk[ti];if(!baseRe.test(t))continue;if(mode==="w"&&ti===0&&MQT.has(g))continue;words.push(t)}}
+ if(mode==="w"||mode==="l"){const words=[];for(let g=r[0];g<r[1];g++){const[s,a]=fromGid(g);const tk=statsVerse(g,Q.v[s][a]).split(" ");for(let ti=0;ti<tk.length;ti++){const t=tk[ti];if(!baseRe.test(t))continue;if(mode==="w"&&ti===0&&MQT.has(g))continue;words.push(t)}}
   bwList=mode==="w"?words:(words.join("").match(baseReG))||[]}
  else{if(!MSTATS)return;
   const ci={c:CAT.conj,pr:CAT.prep,pn:CAT.pron,rl:CAT.rel,in:CAT.inna,kn:CAT.kana,nb:CAT.nabi,rs:CAT.rasul,pl:CAT.plant,an:CAT.animal,p:CAT.past,i:CAT.imp,v:CAT.impv}[mode];
