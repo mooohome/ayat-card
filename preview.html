@@ -117,7 +117,7 @@ select:disabled{opacity:.45}
 <h2>إحصاءات القرآن</h2>
 <div class="row"><div><label for="stscope">النطاق</label><select id="stscope">
 <option value="all">القرآن كله</option><option value="s">حسب السورة</option><option value="j">حسب الجزء</option><option value="h">حسب الحزب</option><option value="r">حسب الربع</option></select></div>
-<div id="stpickw" hidden><label for="stpick">الاختيار</label><select id="stpick"></select></div></div>
+<div id="stpickw" hidden><label for="stpick">الاختيار</label><select id="stpick"></select></div><div id="stpick2w" hidden><label for="stpick2">الآية</label><select id="stpick2"></select></div></div>
 <div class="stgrid" id="stout"></div>
 <div class="stnote" id="stnote"></div>
 <div class="seg" id="stview" style="margin-top:8px">
@@ -752,18 +752,21 @@ const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬").replace(/\d/g,d=>"
 function renderBreak(list,el){if(!el)return;el.innerHTML="";if(!list||!list.length)return;const perS=new Map(),perJ=new Map(),perR=new Map(),perH=new Map();let tot=0;list.forEach(it=>{const n=it.n||1;tot+=n;const g=it.g;const s=fromGid(g)[0];perS.set(s,(perS.get(s)||0)+n);const j=juzOf(g);perJ.set(j,(perJ.get(j)||0)+n);const r=rubOf(g);perR.set(r,(perR.get(r)||0)+n);const h=((r-1)>>2)+1;perH.set(h,(perH.get(h)||0)+n)});const row=(t,map,names)=>{const chips=[...map.keys()].sort((a,b)=>a-b).map(k=>"<span>"+names(k)+" "+AR(map.get(k))+"</span>").join("");return '<div class="bt">'+t+'</div><div class="rchips">'+chips+'</div>'};el.innerHTML='<div class="bt">عدد مرات الظهور: <b>'+AR(tot)+'</b></div>'+row('حسب السورة:',perS,k=>SNAMES[k])+row('حسب الجزء:',perJ,k=>'الجزء '+AR(k))+row('حسب الحزب:',perH,k=>'الحزب '+AR(k))+row('حسب الربع:',perR,k=>'الربع '+AR(k))}
 let MSTATS=null;
 (function(){
-const scope=$("stscope"),pick=$("stpick"),pickw=$("stpickw"),out=$("stout"),note=$("stnote"),stview=$("stview"),stbrowse=$("stbrowse");
+const scope=$("stscope"),pick=$("stpick"),pickw=$("stpickw"),pick2=$("stpick2"),pick2w=$("stpick2w"),out=$("stout"),note=$("stnote"),stview=$("stview"),stbrowse=$("stbrowse");
 const ROWS=[["الكلمات",0],["الحروف (بدون تشكيل)",1],["حروف العطف",2],["الأفعال الماضية",3],["الأفعال المضارعة",4],["أفعال الأمر",5]];
 const baseRe=/[\u0621-\u063A\u0641-\u064A\u0671]/,baseReG=/[\u0621-\u063A\u0641-\u064A\u0671]/g;
 const tot=i=>MSTATS.S.sur.reduce((a,r)=>a+r[i],0);
-function fillPick(){const v=scope.value;pick.innerHTML="";pickw.hidden=v==="all";if(v==="all")return;let arr;if(v==="s")arr=SNAMES.map((n,i)=>[i,AR(i+1)+" - "+n]);else if(v==="j")arr=Array.from({length:30},(_,i)=>[i,"الجزء "+AR(i+1)]);else if(v==="h")arr=Array.from({length:60},(_,i)=>[i,"الحزب "+AR(i+1)]);else arr=Array.from({length:240},(_,i)=>[i,"الربع "+AR(i+1)]);arr.forEach(a=>{const o=document.createElement("option");o.value=a[0];o.textContent=a[1];pick.appendChild(o)})}
+function fillPick(){const v=scope.value;pick.innerHTML="";pickw.hidden=v==="all";if(v==="all")return;let arr;if(v==="s")arr=SNAMES.map((n,i)=>[i,AR(i+1)+" - "+n]);else if(v==="j")arr=Array.from({length:30},(_,i)=>[i,"الجزء "+AR(i+1)]);else if(v==="h")arr=Array.from({length:60},(_,i)=>[i,"الحزب "+AR(i+1)]);else arr=Array.from({length:240},(_,i)=>[i,"الربع "+AR(i+1)]);arr.forEach(a=>{const o=document.createElement("option");o.value=a[0];o.textContent=a[1];pick.appendChild(o)});fillPick2()}
+function fillPick2(){const show=scope.value==="s";pick2w.hidden=!show;pick2.innerHTML="";if(!show)return;const i=+pick.value;const o0=document.createElement("option");o0.value="";o0.textContent="السورة كلها";pick2.appendChild(o0);for(let a=1;a<=Q.v[i].length;a++){const o=document.createElement("option");o.value=a;o.textContent="الآية "+AR(a);pick2.appendChild(o)}}
 function stRender(){if(!MSTATS)return;const v=scope.value;let d;
  if(v==="all"){const S=MSTATS.S;d=[tot(0),tot(1),tot(2),tot(3),tot(4),tot(5)];note.textContent="بدون بسملات أوائل السور: "+fmtN(S.Wn)+" كلمة و"+fmtN(S.Ln)+" حرفًا · وبعدّ البسملة أول كل سورة: "+fmtN(S.Wa)+" كلمة و"+fmtN(S.La)+" حرفًا. تصنيف الأفعال وحروف العطف بحسب Quranic Arabic Corpus."}
- else{const i=+pick.value,S=MSTATS.S;d=v==="s"?S.sur[i]:v==="j"?S.juz[i]:v==="h"?[0,1,2,3,4,5].map(k=>S.rub[4*i][k]+S.rub[4*i+1][k]+S.rub[4*i+2][k]+S.rub[4*i+3][k]):S.rub[i];note.textContent=""}
+ else{const i=+pick.value,S=MSTATS.S;
+  if(v==="s"&&pick2.value!==""){const a=+pick2.value,g=STARTS[i]+a-1,verse=Q.v[i][a-1],w=(verse.split(" ").filter(t=>baseRe.test(t))).length,l=(verse.match(baseReG)||[]).length,ay=MSTATS.ay[g];d=[w,l,ay[3].length,ay[0].length,ay[1].length,ay[2].length]}
+  else d=v==="s"?S.sur[i]:v==="j"?S.juz[i]:v==="h"?[0,1,2,3,4,5].map(k=>S.rub[4*i][k]+S.rub[4*i+1][k]+S.rub[4*i+2][k]+S.rub[4*i+3][k]):S.rub[i];note.textContent=""}
  out.innerHTML=ROWS.map(r=>'<div class="strow"><span>'+r[0]+'</span><b>'+fmtN(d[r[1]])+'</b></div>').join("");
  stview.style.display=stbrowse.style.display=v==="all"?"none":"";buildBrowse()}
 function gidRange(){const v=scope.value;if(v==="all")return null;const i=+pick.value;
- if(v==="s")return[STARTS[i],STARTS[i]+Q.v[i].length];
+ if(v==="s"){if(pick2.value!==""){const g=STARTS[i]+(+pick2.value)-1;return[g,g+1]}return[STARTS[i],STARTS[i]+Q.v[i].length]}
  if(v==="j")return[JUZ[i],i<29?JUZ[i+1]:STARTS[113]+Q.v[113].length];
  if(v==="h")return[RUB[4*i]-1,RUB[4*i+4]-1];
  return[RUB[i]-1,RUB[i+1]-1]}
@@ -780,7 +783,7 @@ function buildBrowse(){const r=gidRange();stbrowse.innerHTML="";bwList=[];bwShow
 function bwRender(){stbrowse.innerHTML="";const chunk=bwList.slice(0,bwShown+CHUNK);bwShown=chunk.length;
  stbrowse.innerHTML=chunk.map(x=>typeof x==="string"?'<span class="stchip">'+esc(x)+'</span>':'<span class="stchip">'+esc(x.t)+(x.n>1?' <b>×'+AR(x.n)+'</b>':'')+'</span>').join("");
  if(bwShown<bwList.length){const m=document.createElement("button");m.className="rmore";m.textContent="عرض المزيد ("+AR(bwList.length-bwShown)+")";m.onclick=bwRender;stbrowse.appendChild(m)}}
-scope.onchange=()=>{fillPick();stRender()};pick.onchange=stRender;
+scope.onchange=()=>{fillPick();stRender()};pick.onchange=()=>{fillPick2();stRender()};pick2.onchange=stRender;
 stview.querySelectorAll("button").forEach(b=>b.onclick=()=>{stview.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));buildBrowse()});
 fetch("mstats.b64").then(r=>r.text()).then(async t=>{const bytes=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0));MSTATS=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text());fillPick();stRender()}).catch(()=>{note.textContent="تعذّر تحميل بيانات الإحصاء"});
 })();
