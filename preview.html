@@ -746,13 +746,13 @@ const RUB=[1, 33, 51, 67, 82, 99, 113, 131, 149, 165, 184, 196, 210, 226, 240, 2
 const rubOf=g=>{const gid=g+1;let lo=0,hi=RUB.length;while(lo<hi){const m=(lo+hi)>>1;if(RUB[m]<=gid)lo=m+1;else hi=m}return lo};
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 function renderBreak(list,el){if(!el)return;el.innerHTML="";if(!list||!list.length)return;
- const perS=new Map(),perJ=new Map(),perR=new Map();let tot=0;
+ const perS=new Map(),perJ=new Map(),perR=new Map(),perH=new Map();let tot=0;
  list.forEach(it=>{const n=it.n||1;tot+=n;const g=it.g;const s=fromGid(g)[0];perS.set(s,(perS.get(s)||0)+n);
-  const j=juzOf(g);perJ.set(j,(perJ.get(j)||0)+n);const r=rubOf(g);perR.set(r,(perR.get(r)||0)+n)});
+  const j=juzOf(g);perJ.set(j,(perJ.get(j)||0)+n);const r=rubOf(g);perR.set(r,(perR.get(r)||0)+n);const h=(r+1)>>1;perH.set(h,(perH.get(h)||0)+n)});
  const row=(t,map,nm)=>{const ks=[...map.keys()].sort((a,b)=>a-b);
   return '<div class="bt">'+t+'</div><div class="rchips">'+ks.map(k=>'<span>'+nm(k)+' '+AR(map.get(k))+'</span>').join('')+'</div>'};
  el.innerHTML='<div class="bt">عدد مرات الظهور: <b>'+AR(tot)+'</b></div>'
-  +row('حسب السورة:',perS,k=>SNAMES[k])+row('حسب الجزء:',perJ,k=>'الجزء '+AR(k))+row('حسب الربع:',perR,k=>'الربع '+AR(k))}
+  +row('حسب السورة:',perS,k=>SNAMES[k])+row('حسب الجزء:',perJ,k=>'الجزء '+AR(k))+row('حسب الحزب:',perH,k=>'الحزب '+AR(k))+row('حسب الربع:',perR,k=>'الربع '+AR(k))}
 (function(){
 const ROWS=[["الكلمات",0],["الحروف (بدون تشكيل)",1],["حروف العطف",2],["الأفعال الماضية",3],["الأفعال المضارعة",4],["أفعال الأمر",5]];
 const tot=i=>STATS.sur.reduce((a,r)=>a+r[i],0);
