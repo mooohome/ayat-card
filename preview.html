@@ -124,7 +124,7 @@ select:disabled{opacity:.45}
 <div class="stgrid" id="stout"></div>
 <div class="stnote" id="stnote"></div>
 <div class="seg" id="stview" style="margin-top:8px">
-<button type="button" data-v="w" class="on">الكلمات</button><button type="button" data-v="l">الحروف</button><button type="button" data-v="c">حروف العطف</button><button type="button" data-v="p">الماضية</button><button type="button" data-v="i">المضارعة</button><button type="button" data-v="v">الأمر</button></div>
+<button type="button" data-v="w" class="on">الكلمات</button><button type="button" data-v="l">الحروف</button><button type="button" data-v="c">حروف العطف</button><button type="button" data-v="pr">حروف الجر</button><button type="button" data-v="pn">الضمائر</button><button type="button" data-v="rl">الموصولة</button><button type="button" data-v="in">إن وأخواتها</button><button type="button" data-v="kn">كان وأخواتها</button><button type="button" data-v="p">الماضية</button><button type="button" data-v="i">المضارعة</button><button type="button" data-v="v">الأمر</button><button type="button" data-v="nb">نبي</button><button type="button" data-v="rs">رسول</button><button type="button" data-v="pl">نبات</button><button type="button" data-v="an">حيوان</button></div>
 <div id="stbrowse" class="rl rchips" style="margin-top:6px"></div>
 </div>
 
@@ -756,30 +756,36 @@ function renderBreak(list,el){if(!el)return;el.innerHTML="";if(!list||!list.leng
 let MSTATS=null;
 (function(){
 const scope=$("stscope"),pick=$("stpick"),pickw=$("stpickw"),pick2=$("stpick2"),pick2w=$("stpick2w"),out=$("stout"),note=$("stnote"),stview=$("stview"),stbrowse=$("stbrowse");
-const ROWS=[["الكلمات",0],["الحروف (بدون تشكيل)",1],["حروف العطف",2],["الأفعال الماضية",3],["الأفعال المضارعة",4],["أفعال الأمر",5]];
+const ROWS=[["الكلمات",0],["الحروف (بدون تشكيل)",1],["حروف العطف",2],["حروف الجر",3],["الضمائر",4],["الأسماء الموصولة",5],["إن وأخواتها",6],["كان وأخواتها",7],["نبي",8],["رسول",9],["نبات",10],["حيوان",11],["الأفعال الماضية",12],["الأفعال المضارعة",13],["أفعال الأمر",14]];
+const CAT={conj:3,prep:8,pron:4,rel:5,inna:6,kana:7,nabi:9,rasul:10,plant:11,animal:12,past:0,imp:1,impv:2};
 const baseRe=/[\u0621-\u063A\u0641-\u064A\u0671]/,baseReG=/[\u0621-\u063A\u0641-\u064A\u0671]/g;
-const tot=i=>MSTATS.S.sur.reduce((a,r)=>a+r[i],0);
-function fillPick(){const v=scope.value;pick.innerHTML="";pickw.hidden=v==="all";if(v==="all")return;let arr;if(v==="s")arr=SNAMES.map((n,i)=>[i,AR(i+1)+" - "+n]);else if(v==="j")arr=Array.from({length:30},(_,i)=>[i,"الجزء "+AR(i+1)]);else if(v==="h")arr=Array.from({length:60},(_,i)=>[i,"الحزب "+AR(i+1)]);else arr=Array.from({length:240},(_,i)=>[i,"الربع "+AR(i+1)]);arr.forEach(a=>{const o=document.createElement("option");o.value=a[0];o.textContent=a[1];pick.appendChild(o)});fillPick2()}
+function fillPick(){const v=scope.value;pick.innerHTML="";pickw.hidden=v==="all";if(v==="all"){fillPick2();return}let arr;if(v==="s")arr=SNAMES.map((n,i)=>[i,AR(i+1)+" - "+n]);else if(v==="j")arr=Array.from({length:30},(_,i)=>[i,"الجزء "+AR(i+1)]);else if(v==="h")arr=Array.from({length:60},(_,i)=>[i,"الحزب "+AR(i+1)]);else arr=Array.from({length:240},(_,i)=>[i,"الربع "+AR(i+1)]);arr.forEach(a=>{const o=document.createElement("option");o.value=a[0];o.textContent=a[1];pick.appendChild(o)});fillPick2()}
 function fillPick2(){const show=scope.value==="s";pick2w.hidden=!show;pick2.innerHTML="";if(!show)return;const i=+pick.value;const o0=document.createElement("option");o0.value="";o0.textContent="السورة كلها";pick2.appendChild(o0);for(let a=1;a<=Q.v[i].length;a++){const o=document.createElement("option");o.value=a;o.textContent="الآية "+AR(a);pick2.appendChild(o)}}
-function stRender(){if(!MSTATS)return;const v=scope.value;let d;
- if(v==="all"){const S=MSTATS.S;d=[tot(0),tot(1),tot(2),tot(3),tot(4),tot(5)];note.textContent="بدون بسملات أوائل السور: "+fmtN(S.Wn)+" كلمة و"+fmtN(S.Ln)+" حرفًا · وبعدّ البسملة أول كل سورة: "+fmtN(S.Wa)+" كلمة و"+fmtN(S.La)+" حرفًا. تصنيف الأفعال وحروف العطف بحسب Quranic Arabic Corpus."}
- else{const i=+pick.value,S=MSTATS.S;
-  if(v==="s"&&pick2.value!==""){const a=+pick2.value,g=STARTS[i]+a-1,verse=Q.v[i][a-1],w=(verse.split(" ").filter(t=>baseRe.test(t))).length,l=(verse.match(baseReG)||[]).length,ay=MSTATS.ay[g];d=[w,l,ay[3].length,ay[0].length,ay[1].length,ay[2].length]}
-  else d=v==="s"?S.sur[i]:v==="j"?S.juz[i]:v==="h"?[0,1,2,3,4,5].map(k=>S.rub[4*i][k]+S.rub[4*i+1][k]+S.rub[4*i+2][k]+S.rub[4*i+3][k]):S.rub[i];note.textContent=""}
- out.innerHTML=ROWS.map(r=>'<div class="strow"><span>'+r[0]+'</span><b>'+fmtN(d[r[1]])+'</b></div>').join("");
- stview.style.display=stbrowse.style.display=v==="all"?"none":"";buildBrowse()}
 function gidRange(){const v=scope.value;if(v==="all")return null;const i=+pick.value;
  if(v==="s"){if(pick2.value!==""){const g=STARTS[i]+(+pick2.value)-1;return[g,g+1]}return[STARTS[i],STARTS[i]+Q.v[i].length]}
  if(v==="j")return[JUZ[i],i<29?JUZ[i+1]:STARTS[113]+Q.v[113].length];
  if(v==="h")return[RUB[4*i]-1,RUB[4*i+4]-1];
  return[RUB[i]-1,RUB[i+1]-1]}
+function scopeCounts(){const v=scope.value,S=MSTATS.S;let w,l;
+ if(v==="all"){w=S.W;l=S.L}
+ else{const i=+pick.value;
+  if(v==="s"&&pick2.value!==""){const verse=Q.v[i][+pick2.value-1];w=verse.split(" ").filter(t=>baseRe.test(t)).length;l=(verse.match(baseReG)||[]).length}
+  else{const arr=v==="s"?S.sur[i]:v==="j"?S.juz[i]:v==="h"?[0,1,2,3,4,5].map(k=>S.rub[4*i][k]+S.rub[4*i+1][k]+S.rub[4*i+2][k]+S.rub[4*i+3][k]):S.rub[i];w=arr[0];l=arr[1]}}
+ const r=gidRange()||[0,6236],cat=new Array(13).fill(0);
+ for(let g=r[0];g<r[1];g++){const a=MSTATS.ay[g];for(let c=0;c<13;c++)cat[c]+=a[c].length}
+ return[w,l,cat[CAT.conj],cat[CAT.prep],cat[CAT.pron],cat[CAT.rel],cat[CAT.inna],cat[CAT.kana],cat[CAT.nabi],cat[CAT.rasul],cat[CAT.plant],cat[CAT.animal],cat[CAT.past],cat[CAT.imp],cat[CAT.impv]]}
+function stRender(){if(!MSTATS)return;const v=scope.value;const d=scopeCounts();
+ if(v==="all"){const S=MSTATS.S;note.textContent="بدون بسملات أوائل السور: "+fmtN(S.Wn)+" كلمة و"+fmtN(S.Ln)+" حرفًا · وبعدّ البسملة أول كل سورة: "+fmtN(S.Wa)+" كلمة و"+fmtN(S.La)+" حرفًا. تصنيف الأفعال والحروف والضمائر بحسب Quranic Arabic Corpus."}else note.textContent="";
+ out.innerHTML=ROWS.map(r=>'<div class="strow"><span>'+r[0]+'</span><b>'+fmtN(d[r[1]])+'</b></div>').join("");
+ stview.style.display=stbrowse.style.display=v==="all"?"none":"";buildBrowse()}
 let bwList=[],bwShown=0;const CHUNK=2000;
 function buildBrowse(){const r=gidRange();stbrowse.innerHTML="";bwList=[];bwShown=0;if(!r)return;
  const mode=stview.querySelector("button.on").dataset.v;
  if(mode==="w"||mode==="l"){const words=[];for(let g=r[0];g<r[1];g++){const[s,a]=fromGid(g);for(const t of Q.v[s][a].split(" "))if(baseRe.test(t))words.push(t)}
   bwList=mode==="w"?words:(words.join("").match(baseReG))||[]}
  else{if(!MSTATS)return;
-  const ci={c:3,p:0,i:1,v:2}[mode],vs=mode==="c"?MSTATS.cf:MSTATS.vf,counts=new Map();
+  const ci={c:CAT.conj,pr:CAT.prep,pn:CAT.pron,rl:CAT.rel,in:CAT.inna,kn:CAT.kana,nb:CAT.nabi,rs:CAT.rasul,pl:CAT.plant,an:CAT.animal,p:CAT.past,i:CAT.imp,v:CAT.impv}[mode];
+  const vs=(mode==="c"||mode==="pr"||mode==="pn")?MSTATS.sf:MSTATS.vf,counts=new Map();
   for(let g=r[0];g<r[1];g++)for(const id of MSTATS.ay[g][ci])counts.set(id,(counts.get(id)||0)+1);
   bwList=[...counts.entries()].map(e=>({t:vs[e[0]],n:e[1]}))}
  bwRender()}
