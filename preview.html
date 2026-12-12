@@ -748,7 +748,7 @@ const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬").replace(/\d/g,d=>"
 function renderBreak(list,el){if(!el)return;el.innerHTML="";if(!list||!list.length)return;
  const perS=new Map(),perJ=new Map(),perR=new Map(),perH=new Map();let tot=0;
  list.forEach(it=>{const n=it.n||1;tot+=n;const g=it.g;const s=fromGid(g)[0];perS.set(s,(perS.get(s)||0)+n);
-  const j=juzOf(g);perJ.set(j,(perJ.get(j)||0)+n);const r=rubOf(g);perR.set(r,(perR.get(r)||0)+n);const h=(r+1)>>1;perH.set(h,(perH.get(h)||0)+n)});
+  const j=juzOf(g);perJ.set(j,(perJ.get(j)||0)+n);const r=rubOf(g);perR.set(r,(perR.get(r)||0)+n);const h=((r-1)>>2)+1;perH.set(h,(perH.get(h)||0)+n)});
  const row=(t,map,nm)=>{const ks=[...map.keys()].sort((a,b)=>a-b);
   return '<div class="bt">'+t+'</div><div class="rchips">'+ks.map(k=>'<span>'+nm(k)+' '+AR(map.get(k))+'</span>').join('')+'</div>'};
  el.innerHTML='<div class="bt">عدد مرات الظهور: <b>'+AR(tot)+'</b></div>'
@@ -766,7 +766,7 @@ function fillPick(){const v=scope.value;pick.innerHTML="";pickw.hidden=v==="all"
 function stRender(){const v=scope.value;let d;
  if(v==="all"){d=[tot(0),tot(1),tot(2),tot(3),tot(4),tot(5)];
   note.textContent="بدون بسملات أوائل السور: "+fmtN(STATS.Wn)+" كلمة و"+fmtN(STATS.Ln)+" حرفًا · وبعدّ البسملة أول كل سورة: "+fmtN(STATS.Wa)+" كلمة و"+fmtN(STATS.La)+" حرفًا. تصنيف الأفعال وحروف العطف بحسب Quranic Arabic Corpus."}
- else{const i=+pick.value;d=v==="s"?STATS.sur[i]:v==="j"?STATS.juz[i]:v==="h"?STATS.rub[2*i].map((x,k)=>x+STATS.rub[2*i+1][k]):STATS.rub[i];note.textContent=""}
+ else{const i=+pick.value;d=v==="s"?STATS.sur[i]:v==="j"?STATS.juz[i]:v==="h"?[0,1,2,3,4,5].map(k=>STATS.rub[4*i][k]+STATS.rub[4*i+1][k]+STATS.rub[4*i+2][k]+STATS.rub[4*i+3][k]):STATS.rub[i];note.textContent=""}
  out.innerHTML=ROWS.map(r=>'<div class="strow"><span>'+r[0]+'</span><b>'+fmtN(d[r[1]])+'</b></div>').join("")}
 scope.onchange=()=>{fillPick();stRender()};pick.onchange=stRender;fillPick();stRender();
 })();
