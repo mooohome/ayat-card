@@ -68,7 +68,8 @@ select:disabled{opacity:.45}
 #rshare{border:1px solid #2c4a3d;border-radius:12px;padding:10px;margin:8px 0;background:#0f1a17}
 #rshare .rsh-title{font-size:13px;color:#8fb3a6;margin-bottom:6px}
 #rshare .seg{margin-bottom:8px}
-#rsh-numw,#rsh-pnumw{margin-bottom:8px}
+#rsh-numw,#rsh-pnumw,#rsh-rangew{margin-bottom:8px}
+#rsh-range{width:100%;font-size:17px;padding:11px;border-radius:10px;border:1px solid #2c4a3d;background:#16261f;color:#eaf3ef;font-family:inherit}
 #rsh-msg{text-align:center;font-size:13px;color:#4fe0a8;min-height:18px;margin-top:6px}
 .foot{margin:28px 0 18px;text-align:center;color:#8fb3a6;font-size:14px;line-height:1.8}
 
@@ -110,8 +111,9 @@ select:disabled{opacity:.45}
 <div id="rcount"></div><div class="bk" id="rbreak"></div>
 <div id="rshare" hidden>
 <div class="rsh-title">مشاركة نتائج البحث</div>
-<div class="seg" id="rsh-mode"><button type="button" data-m="all" class="on">كل الآيات</button><button type="button" data-m="n">عدد محدد</button></div>
+<div class="seg" id="rsh-mode"><button type="button" data-m="all" class="on">كل الآيات</button><button type="button" data-m="n">عدد محدد</button><button type="button" data-m="r">تحديد</button></div>
 <div id="rsh-numw" hidden><input type="number" id="rsh-num" min="1" inputmode="numeric" placeholder="العدد"></div>
+<div id="rsh-rangew" hidden><input type="text" id="rsh-range" autocomplete="off" placeholder="مثل: ١-٤ ، ٦-٩"></div>
 <div class="seg" id="rsh-pages"><button type="button" data-p="1" class="on">صفحة واحدة</button><button type="button" data-p="n">عدد صفحات</button></div>
 <div id="rsh-pnumw" hidden><input type="number" id="rsh-pnum" min="1" inputmode="numeric" placeholder="عدد الصفحات"></div>
 <div class="btns"><button id="rsh-img" type="button">مشاركة كصورة</button><button id="rsh-txt" type="button" class="s">نسخ النص</button></div>
@@ -549,9 +551,9 @@ function findRoots(q){const r=rk(q.trim());if(!r)return[];const out=new Set();
 // ---- unified search (word / derivatives / phrase / position / diacritics / filters / history)
 const L1=makeList($("rlist"),$("rcount"));
 // ---- share search results: image pages (auto-shrinking font) or copied text
-const rshBox=$("rshare"),rshNumW=$("rsh-numw"),rshNum=$("rsh-num"),rshMsg=$("rsh-msg"),rshModeB=$("rsh-mode"),rshPagB=$("rsh-pages"),rshPNumW=$("rsh-pnumw"),rshPNum=$("rsh-pnum");
+const rshBox=$("rshare"),rshNumW=$("rsh-numw"),rshNum=$("rsh-num"),rshMsg=$("rsh-msg"),rshModeB=$("rsh-mode"),rshPagB=$("rsh-pages"),rshPNumW=$("rsh-pnumw"),rshPNum=$("rsh-pnum"),rshRangeW=$("rsh-rangew"),rshRange=$("rsh-range");
 let rshMode="all",rshPages="1";
-[...rshModeB.children].forEach(b=>b.onclick=()=>{rshMode=b.dataset.m;[...rshModeB.children].forEach(x=>x.classList.toggle("on",x===b));rshNumW.hidden=rshMode!=="n";if(rshMode==="n")rshNum.focus();rshMsg.textContent=""});
+[...rshModeB.children].forEach(b=>b.onclick=()=>{rshMode=b.dataset.m;[...rshModeB.children].forEach(x=>x.classList.toggle("on",x===b));rshNumW.hidden=rshMode!=="n";rshRangeW.hidden=rshMode!=="r";if(rshMode==="n")rshNum.focus();if(rshMode==="r")rshRange.focus();rshMsg.textContent=""});
 [...rshPagB.children].forEach(b=>b.onclick=()=>{rshPages=b.dataset.p;[...rshPagB.children].forEach(x=>x.classList.toggle("on",x===b));rshPNumW.hidden=rshPages!=="n";if(rshPages==="n")rshPNum.focus();rshMsg.textContent=""});
 const L1set=L1.set.bind(L1),L1clear=L1.clear.bind(L1);
 L1.set=(l,p)=>{L1set(l,p);rshUpdate()};
@@ -560,10 +562,30 @@ function cntAya(n){return n===1?"آية واحدة":n===2?"آيتان":n<=10?AR(
 function rshUpdate(){const items=L1.list();rshBox.hidden=!items.length;rshMsg.textContent="";if(!items.length)return;
  rshModeB.children[0].textContent="كل الآيات ("+AR(items.length)+")";
  rshNum.max=items.length;rshNum.placeholder="من ١ إلى "+AR(items.length);
- rshPNum.max=items.length;rshPNum.placeholder="من ١ إلى "+AR(items.length)}
-function rshVerses(){const items=L1.list();let n=items.length;
+ rshPNum.max=items.length;rshPNum.placeholder="من ١ إلى "+AR(items.length);
+ rshRange.placeholder="مثل: ١-٤ ، ٦-٩ (من ١ إلى "+AR(items.length)+")"}
+function parseRanges(txt,max){txt=N2(txt).replace(/إلى|الى|الي/g,"-").replace(/[–—]/g,"-").replace(/\s*-\s*/g,"-").replace(/(\s)و(?=\s)/g,"$1");
+ const parts=txt.split(/[,،;؛\s]+/).filter(Boolean);
+ if(!parts.length)return{idx:[],err:""};
+ const idx=new Set();
+ for(const p of parts){const m=p.match(/^(\d+)(?:-(\d+))?$/);
+  if(!m)return{err:"صيغة غير مفهومة: «"+p+"». اكتب مثلًا: ١-٤ ، ٦-٩"};
+  let a=+m[1],b=m[2]?+m[2]:a;
+  if(a>b)[a,b]=[b,a];
+  if(a<1||b>max)return{err:"الأرقام المتاحة من ١ إلى "+AR(max)};
+  for(let k=a;k<=b;k++)idx.add(k-1)}
+ return{idx:[...idx].sort((x,y)=>x-y),err:""}}
+rshRange.oninput=()=>{const pr=parseRanges(rshRange.value,L1.list().length);
+ rshMsg.textContent=pr.err||(pr.idx.length?"تم تحديد "+cntAya(pr.idx.length)+".":"")};
+function rshVerses(){const items=L1.list();
+ const mapOne=it=>{const[si,ii]=fromGid(it.g);return{s:si,i:ii,text:Q.v[si][ii]}};
+ if(rshMode==="r"){const pr=parseRanges(rshRange.value,items.length);
+  if(pr.err){rshMsg.textContent=pr.err;return[]}
+  if(!pr.idx.length){rshMsg.textContent="اكتب أرقام الآيات مثل: ١-٤ ، ٦-٩";return[]}
+  return pr.idx.map(k=>mapOne(items[k]))}
+ let n=items.length;
  if(rshMode==="n"){n=parseInt(N2(rshNum.value),10);if(!n||n<1)n=1;if(n>items.length)n=items.length}
- return items.slice(0,n).map(it=>{const[si,ii]=fromGid(it.g);return{s:si,i:ii,text:Q.v[si][ii]}})}
+ return items.slice(0,n).map(mapOne)}
 function rshTitle(){const q=$("q").value.trim();return q?"«"+q+"»":""}
 function verseLine(v){return v.text+" ﴿"+AR(v.i+1)+"﴾"}
 $("rsh-txt").onclick=async()=>{const vs=rshVerses();if(!vs.length)return;
