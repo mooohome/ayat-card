@@ -70,6 +70,12 @@ select:disabled{opacity:.45}
 #rshare .seg{margin-bottom:8px}
 #rsh-numw,#rsh-pnumw,#rsh-rangew{margin-bottom:8px}
 #rsh-range{width:100%;font-size:17px;padding:11px;border-radius:10px;border:1px solid #2c4a3d;background:#16261f;color:#eaf3ef;font-family:inherit}
+.rsh-adder{display:flex;gap:8px}
+.rsh-adder input{flex:1;min-width:0}
+#rsh-add{flex:none;padding:11px 14px;border-radius:10px;border:0;background:#1f6e53;color:#fff;font-size:15px;font-family:inherit}
+#rsh-chips{margin:6px 0 0}
+#rsh-chips button{border-color:#3a6a58}
+#rsh-total{font-size:13px;color:#8fb3a6;margin-top:4px}
 #rsh-msg{text-align:center;font-size:13px;color:#4fe0a8;min-height:18px;margin-top:6px}
 .foot{margin:28px 0 18px;text-align:center;color:#8fb3a6;font-size:14px;line-height:1.8}
 
@@ -113,7 +119,11 @@ select:disabled{opacity:.45}
 <div class="rsh-title">مشاركة نتائج البحث</div>
 <div class="seg" id="rsh-mode"><button type="button" data-m="all" class="on">كل الآيات</button><button type="button" data-m="n">عدد محدد</button><button type="button" data-m="r">تحديد</button></div>
 <div id="rsh-numw" hidden><input type="number" id="rsh-num" min="1" inputmode="numeric" placeholder="العدد"></div>
-<div id="rsh-rangew" hidden><input type="text" id="rsh-range" autocomplete="off" placeholder="مثل: ١-٤ ، ٦-٩"></div>
+<div id="rsh-rangew" hidden>
+<div class="rsh-adder"><input type="text" id="rsh-range" autocomplete="off" placeholder="مثل: ١-٣"><button id="rsh-add" type="button">إضافة تحديد</button></div>
+<div id="rsh-chips" class="rchips"></div>
+<div id="rsh-total"></div>
+</div>
 <div class="seg" id="rsh-pages"><button type="button" data-p="1" class="on">صفحة واحدة</button><button type="button" data-p="n">عدد صفحات</button></div>
 <div id="rsh-pnumw" hidden><input type="number" id="rsh-pnum" min="1" inputmode="numeric" placeholder="عدد الصفحات"></div>
 <div class="btns"><button id="rsh-img" type="button">مشاركة كصورة</button><button id="rsh-txt" type="button" class="s">نسخ النص</button></div>
@@ -551,7 +561,7 @@ function findRoots(q){const r=rk(q.trim());if(!r)return[];const out=new Set();
 // ---- unified search (word / derivatives / phrase / position / diacritics / filters / history)
 const L1=makeList($("rlist"),$("rcount"));
 // ---- share search results: image pages (auto-shrinking font) or copied text
-const rshBox=$("rshare"),rshNumW=$("rsh-numw"),rshNum=$("rsh-num"),rshMsg=$("rsh-msg"),rshModeB=$("rsh-mode"),rshPagB=$("rsh-pages"),rshPNumW=$("rsh-pnumw"),rshPNum=$("rsh-pnum"),rshRangeW=$("rsh-rangew"),rshRange=$("rsh-range");
+const rshBox=$("rshare"),rshNumW=$("rsh-numw"),rshNum=$("rsh-num"),rshMsg=$("rsh-msg"),rshModeB=$("rsh-mode"),rshPagB=$("rsh-pages"),rshPNumW=$("rsh-pnumw"),rshPNum=$("rsh-pnum"),rshRangeW=$("rsh-rangew"),rshRange=$("rsh-range"),rshAdd=$("rsh-add"),rshChips=$("rsh-chips"),rshTotal=$("rsh-total");
 let rshMode="all",rshPages="1";
 [...rshModeB.children].forEach(b=>b.onclick=()=>{rshMode=b.dataset.m;[...rshModeB.children].forEach(x=>x.classList.toggle("on",x===b));rshNumW.hidden=rshMode!=="n";rshRangeW.hidden=rshMode!=="r";if(rshMode==="n")rshNum.focus();if(rshMode==="r")rshRange.focus();rshMsg.textContent=""});
 [...rshPagB.children].forEach(b=>b.onclick=()=>{rshPages=b.dataset.p;[...rshPagB.children].forEach(x=>x.classList.toggle("on",x===b));rshPNumW.hidden=rshPages!=="n";if(rshPages==="n")rshPNum.focus();rshMsg.textContent=""});
@@ -563,7 +573,8 @@ function rshUpdate(){const items=L1.list();rshBox.hidden=!items.length;rshMsg.te
  rshModeB.children[0].textContent="كل الآيات ("+AR(items.length)+")";
  rshNum.max=items.length;rshNum.placeholder="من ١ إلى "+AR(items.length);
  rshPNum.max=items.length;rshPNum.placeholder="من ١ إلى "+AR(items.length);
- rshRange.placeholder="مثل: ١-٤ ، ٦-٩ (من ١ إلى "+AR(items.length)+")"}
+ rshRange.placeholder="مثل: ١-٣ (من ١ إلى "+AR(items.length)+")";
+ rshSel=[];drawChips()}
 function parseRanges(txt,max){txt=N2(txt).replace(/إلى|الى|الي/g,"-").replace(/[–—]/g,"-").replace(/\s*-\s*/g,"-").replace(/(\s)و(?=\s)/g,"$1");
  const parts=txt.split(/[,،;؛\s]+/).filter(Boolean);
  if(!parts.length)return{idx:[],err:""};
@@ -575,14 +586,27 @@ function parseRanges(txt,max){txt=N2(txt).replace(/إلى|الى|الي/g,"-").r
   if(a<1||b>max)return{err:"الأرقام المتاحة من ١ إلى "+AR(max)};
   for(let k=a;k<=b;k++)idx.add(k-1)}
  return{idx:[...idx].sort((x,y)=>x-y),err:""}}
-rshRange.oninput=()=>{const pr=parseRanges(rshRange.value,L1.list().length);
- rshMsg.textContent=pr.err||(pr.idx.length?"تم تحديد "+cntAya(pr.idx.length)+".":"")};
+let rshSel=[];
+function rshSelIdx(){const u=new Set();rshSel.forEach(r=>r.idx.forEach(k=>u.add(k)));return[...u].sort((x,y)=>x-y)}
+function drawChips(){rshChips.innerHTML="";
+ rshSel.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=r.label+" ✕";
+  b.onclick=()=>{rshSel.splice(i,1);drawChips();rshMsg.textContent=""};rshChips.appendChild(b)});
+ const n=rshSelIdx().length;
+ rshTotal.textContent=n?"المحدد: "+cntAya(n):""}
+function rshAddRange(){const items=L1.list();if(!items.length)return;
+ const pr=parseRanges(rshRange.value,items.length);
+ if(pr.err){rshMsg.textContent=pr.err;return}
+ if(!pr.idx.length){rshMsg.textContent="اكتب تحديدًا أولًا، مثل: ١-٣";return}
+ rshSel.push({idx:pr.idx,label:rshRange.value.trim()});
+ rshRange.value="";rshRange.focus();drawChips();
+ rshMsg.textContent="اتضاف. تقدر تزود تحديد تاني."}
+rshAdd.onclick=rshAddRange;
+rshRange.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();rshAddRange()}};
 function rshVerses(){const items=L1.list();
  const mapOne=it=>{const[si,ii]=fromGid(it.g);return{s:si,i:ii,text:Q.v[si][ii]}};
- if(rshMode==="r"){const pr=parseRanges(rshRange.value,items.length);
-  if(pr.err){rshMsg.textContent=pr.err;return[]}
-  if(!pr.idx.length){rshMsg.textContent="اكتب أرقام الآيات مثل: ١-٤ ، ٦-٩";return[]}
-  return pr.idx.map(k=>mapOne(items[k]))}
+ if(rshMode==="r"){const idx=rshSelIdx();
+  if(!idx.length){rshMsg.textContent="أضف تحديدًا أولًا: اكتب مثلًا ١-٣ واضغط «إضافة تحديد»";return[]}
+  return idx.map(k=>mapOne(items[k]))}
  let n=items.length;
  if(rshMode==="n"){n=parseInt(N2(rshNum.value),10);if(!n||n<1)n=1;if(n>items.length)n=items.length}
  return items.slice(0,n).map(mapOne)}
