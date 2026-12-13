@@ -76,6 +76,9 @@ select:disabled{opacity:.45}
 #rsh-chips{margin:6px 0 0}
 #rsh-chips button{border-color:#3a6a58}
 #rsh-total{font-size:13px;color:#8fb3a6;margin-top:4px}
+#rsh-tpl{font:inherit;font-weight:600;color:#eaf3ef;background:#1f5b46;border:1px solid #357760;border-radius:9px;cursor:pointer;padding:9px 13px;min-height:44px;flex:none}
+#rsh-tpl-name{color:#a5c8b9;font-size:12px}
+.rsh-tplrow{margin-top:8px}
 #rsh-msg{text-align:center;font-size:13px;color:#4fe0a8;min-height:18px;margin-top:6px}
 .foot{margin:28px 0 18px;text-align:center;color:#8fb3a6;font-size:14px;line-height:1.8}
 
@@ -126,6 +129,7 @@ select:disabled{opacity:.45}
 </div>
 <div class="seg" id="rsh-pages"><button type="button" data-p="1" class="on">صفحة واحدة</button><button type="button" data-p="n">عدد صفحات</button></div>
 <div id="rsh-pnumw" hidden><input type="number" id="rsh-pnum" min="1" inputmode="numeric" placeholder="عدد الصفحات"></div>
+<div class="template-line rsh-tplrow"><button id="rsh-tpl" type="button" aria-haspopup="dialog">قالب المشاركة</button><span id="rsh-tpl-name"></span></div>
 <div class="btns"><button id="rsh-img" type="button">مشاركة كصورة</button><button id="rsh-txt" type="button" class="s">نسخ النص</button></div>
 <div id="rsh-msg" role="status"></div>
 </div>
@@ -451,11 +455,11 @@ function showTemplates(group){
  tpGrid.replaceChildren();
  for(const i of tpIndex(group)){
   const t=T[i],b=document.createElement("button"),c=document.createElement("canvas"),l=document.createElement("span");
-  b.type="button";b.className="tpl-tile";b.classList.toggle("on",i===st.t);b.setAttribute("aria-pressed",i===st.t);
+  b.type="button";b.className="tpl-tile";b.classList.toggle("on",i===(tpForShare?effT():st.t));b.setAttribute("aria-pressed",i===st.t);
   c.width=c.height=216;c.setAttribute("aria-hidden","true");
   const x=c.getContext("2d");x.scale(.2,.2);t.bg(x,1080,1080);decor(x,1080,1080,t.dec,t);
   frame(x,1080,1080,t.a,t.fr);x.fillStyle=t.t;x.font="126px AmiriQuran, serif";x.direction="rtl";x.textAlign="center";x.fillText("آيات",540,585);
-  l.textContent=t.n;b.append(c,l);b.onclick=()=>{st.t=i;save();render();tpDialog.close();};tpGrid.append(b);
+  l.textContent=t.n;b.append(c,l);b.onclick=()=>{if(tpForShare){shareTpl=i;rshTplLabel();tpForShare=false;tpDialog.close();return}st.t=i;save();render();tpDialog.close();};tpGrid.append(b);
  }
  tpDialog.scrollTop=0;
 }
@@ -464,6 +468,7 @@ for(const [id,label] of collections){
 }
 $("tpl-count").textContent=AR(verseStudio.catalog.length)+" قالب جديد من بطاقات، والقوالب الأصلية موجودة";
 tpOpen.onclick=async()=>{
+ tpForShare=false;
  const group=T[st.t].group||"classic";showTemplates(group);tpDialog.showModal();
  if(document.fonts&&!document.fonts.check("126px AmiriQuran")){await document.fonts.load("126px AmiriQuran");if(tpDialog.open&&shownGroup===group)showTemplates(group);}
 };
@@ -562,7 +567,13 @@ function findRoots(q){const r=rk(q.trim());if(!r)return[];const out=new Set();
 const L1=makeList($("rlist"),$("rcount"));
 // ---- share search results: image pages (auto-shrinking font) or copied text
 const rshBox=$("rshare"),rshNumW=$("rsh-numw"),rshNum=$("rsh-num"),rshMsg=$("rsh-msg"),rshModeB=$("rsh-mode"),rshPagB=$("rsh-pages"),rshPNumW=$("rsh-pnumw"),rshPNum=$("rsh-pnum"),rshRangeW=$("rsh-rangew"),rshRange=$("rsh-range"),rshAdd=$("rsh-add"),rshChips=$("rsh-chips"),rshTotal=$("rsh-total");
-let rshMode="all",rshPages="1";
+let rshMode="all",rshPages="1",shareTpl=-1,tpForShare=false;
+const effT=()=>shareTpl>=0?shareTpl:st.t;
+function rshTplLabel(){$("rsh-tpl-name").textContent=T[effT()].n}
+$("rsh-tpl").onclick=async()=>{tpForShare=true;
+ const group=T[effT()].group||"classic";showTemplates(group);tpDialog.showModal();
+ if(document.fonts&&!document.fonts.check("126px AmiriQuran")){await document.fonts.load("126px AmiriQuran");if(tpDialog.open&&tpForShare&&shownGroup===group)showTemplates(group)}};
+const render0=render;render=()=>{render0();rshTplLabel()};
 [...rshModeB.children].forEach(b=>b.onclick=()=>{rshMode=b.dataset.m;[...rshModeB.children].forEach(x=>x.classList.toggle("on",x===b));rshNumW.hidden=rshMode!=="n";rshRangeW.hidden=rshMode!=="r";if(rshMode==="n")rshNum.focus();if(rshMode==="r")rshRange.focus();rshMsg.textContent=""});
 [...rshPagB.children].forEach(b=>b.onclick=()=>{rshPages=b.dataset.p;[...rshPagB.children].forEach(x=>x.classList.toggle("on",x===b));rshPNumW.hidden=rshPages!=="n";if(rshPages==="n")rshPNum.focus();rshMsg.textContent=""});
 const L1set=L1.set.bind(L1),L1clear=L1.clear.bind(L1);
@@ -574,7 +585,7 @@ function rshUpdate(){const items=L1.list();rshBox.hidden=!items.length;rshMsg.te
  rshNum.max=items.length;rshNum.placeholder="من ١ إلى "+AR(items.length);
  rshPNum.max=items.length;rshPNum.placeholder="من ١ إلى "+AR(items.length);
  rshRange.placeholder="مثل: ١-٣ (من ١ إلى "+AR(items.length)+")";
- rshSel=[];drawChips()}
+ rshSel=[];drawChips();rshTplLabel()}
 function parseRanges(txt,max){txt=N2(txt).replace(/إلى|الى|الي/g,"-").replace(/[–—]/g,"-").replace(/\s*-\s*/g,"-").replace(/(\s)و(?=\s)/g,"$1");
  const parts=txt.split(/[,،;؛\s]+/).filter(Boolean);
  if(!parts.length)return{idx:[],err:""};
@@ -619,7 +630,7 @@ $("rsh-txt").onclick=async()=>{const vs=rshVerses();if(!vs.length)return;
  catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}
  rshMsg.textContent="تم نسخ "+cntAya(vs.length)+". يمكنك لصقها في أي مكان."};
 function drawSharePages(vs){
- const T0=T[st.t],fk=st.frm?st.frm-1:T0.fr,pad=110,maxW=W-2*pad,VH=74,VG=44;
+ const T0=T[effT()],fk=st.frm?st.frm-1:T0.fr,pad=110,maxW=W-2*pad,VH=74,VG=44;
  const c0=document.createElement("canvas").getContext("2d");
  const title=rshTitle();
  let K=rshPages==="1"?1:parseInt(N2(rshPNum.value),10);if(!K||K<1)K=1;if(K>vs.length)K=vs.length;
