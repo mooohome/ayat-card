@@ -574,21 +574,25 @@ $("rsh-txt").onclick=async()=>{const vs=rshVerses();if(!vs.length)return;
  rshMsg.textContent="تم نسخ "+cntAya(vs.length)+". يمكنك لصقها في أي مكان."};
 function drawSharePages(vs){
  const T0=T[st.t],fk=st.frm?st.frm-1:T0.fr,pad=110,maxW=W-2*pad,VH=74,VG=44;
- const PH=Math.round(W*(ASP[st.asp][1]||1.25));
  const c0=document.createElement("canvas").getContext("2d");
  const title=rshTitle();
  let K=rshPages==="1"?1:parseInt(N2(rshPNum.value),10);if(!K||K<1)K=1;if(K>vs.length)K=vs.length;
  const chunks=[];const base=Math.floor(vs.length/K),extra=vs.length%K;let p0=0;
  for(let k=0;k<K;k++){const n=base+(k<extra?1:0);chunks.push(vs.slice(p0,p0+n));p0+=n}
+ const fixed=K>1,PH=fixed?Math.round(W*(ASP[st.asp][1]||16/9)):0;
  let fs=56,pageL=null;
- const fits=()=>{let ok=true;pageL=chunks.map((ch,ki)=>{const hdrT=(title&&ki===0)?170:0;let used=pad+hdrT;
-  const ls=ch.map(v=>{const l=layout(c0,fs,verseLine(v),0,maxW);used+=VH+l.h+VG;return l});
-  used-=VG;used+=pad*.45+46;if(used>PH)ok=false;return{ls,hdrT}});return ok};
+ const fits=()=>{let ok=true;const cap=fixed?PH:8800;
+  pageL=chunks.map((ch,ki)=>{const hdrT=(title&&ki===0)?170:0;let used=pad+hdrT;
+   const ls=ch.map(v=>{const l=layout(c0,fs,verseLine(v),0,maxW);used+=VH+l.h+VG;return l});
+   used-=VG;used+=pad*.45+46;if(used>cap)ok=false;return{ls,hdrT,used}});
+  return ok};
  while(!fits()&&fs>18)fs-=2;
- if(!fits())return{err:"الآيات لا تتسع حتى بأصغر خط. زوّد عدد الصفحات أو قلّل عدد الآيات."};
- return chunks.map((ch,ki)=>{const cv=document.createElement("canvas");cv.width=W;cv.height=PH;
-  const x=cv.getContext("2d"),pl=pageL[ki];
-  T0.bg(x,W,PH);decor(x,W,PH,T0.dec,T0);frame(x,W,PH,T0.a,fk);
+ if(!fits())return{err:fixed?"الآيات لا تتسع في "+AR(K)+" صفحات حتى بأصغر خط. زوّد عدد الصفحات أو قلّل عدد الآيات.":"العدد كبير لصورة واحدة. استخدم «عدد صفحات» أو «نسخ النص»."};
+ const heights=pageL.map(pl=>fixed?PH:Math.ceil(pl.used));
+ if(heights.some(H=>W*H>16e6))return{err:"العدد كبير لصورة واحدة. استخدم «عدد صفحات» أو «نسخ النص»."};
+ return chunks.map((ch,ki)=>{const cv=document.createElement("canvas");cv.width=W;cv.height=heights[ki];
+  const H=heights[ki],x=cv.getContext("2d"),pl=pageL[ki];
+  T0.bg(x,W,H);decor(x,W,H,T0.dec,T0);frame(x,W,H,T0.a,fk);
   x.direction="rtl";x.textAlign="center";x.textBaseline="alphabetic";
   let y=pad;
   if(pl.hdrT){x.fillStyle=T0.a;x.font="54px AmiriQuran, serif";x.fillText(title,W/2,y+56);
@@ -602,7 +606,7 @@ function drawSharePages(vs){
    l.lines.forEach(ln=>{x.fillText(ln,W/2,ty);ty+=l.lh});
    y+=VH+l.h+VG});
   x.fillStyle=T0.h;x.globalAlpha=.8;x.font="26px AmiriQuran, serif";
-  x.fillText(K>1?AR(ki+1)+" / "+AR(K):"نص المصحف: مشروع تنزيل",W/2,PH-pad*.45-6);x.globalAlpha=1;
+  x.fillText(K>1?AR(ki+1)+" / "+AR(K):"نص المصحف: مشروع تنزيل",W/2,H-pad*.45-6);x.globalAlpha=1;
   return cv})}
 $("rsh-img").onclick=async()=>{const vs=rshVerses();if(!vs.length)return;
  rshMsg.textContent="جاري تجهيز الصورة...";
